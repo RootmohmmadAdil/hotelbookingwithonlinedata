@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Task 2: Booking Website Enhancement (Next.js + MongoDB)
 
-## Getting Started
+## 1. Project Overview
+This project improves an existing Hotel Booking Website built with Next.js. The earlier version only displayed static pages and design. The enhanced version connects to MongoDB to store and serve real data, with a backend server added to bridge the frontend and database.
 
-First, run the development server:
+## 2. Purpose of the Project
+- The frontend already existed in Next.js.
+- There was no database connection.
+- Hotel and booking data were not stored permanently.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Enhancements include:
+- Backend server
+- MongoDB database connection
+- Replacing static data with database data
+- Booking form connected to the database
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 3. Technologies Used
+### Frontend
+- Next.js
+- HTML
+- CSS
+- JavaScript
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Backend
+- Node.js
+- Express.js
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Database
+- MongoDB
 
-## Learn More
+## 4. Project Architecture
+The project uses a simple client–server structure:
 
-To learn more about Next.js, take a look at the following resources:
+Next.js Frontend
+|
+| API Requests
+|
+Backend (Node.js / Express)
+|
+|
+MongoDB Database
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 5. Existing Frontend (Before Enhancement)
+- Hotel listing pages
+- Hotel detail pages
+- Booking form design
+- All data was static (fixed data)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 6. Enhancements Done
+- Backend server created
+- MongoDB connected
+- Static data replaced with database data
+- Booking form connected to the database
 
-## Deploy on Vercel
+## 7. Backend and MongoDB Connection
+The backend:
+- Receives requests from the frontend
+- Connects to MongoDB
+- Stores and retrieves hotel and booking data
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+MongoDB stores:
+- Hotel details
+- Booking information
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 8. Frontend and Backend Connection
+The Next.js frontend now:
+- Fetches hotel data from the backend
+- Sends booking details to the backend
+- Displays data from MongoDB
+
+This makes the website dynamic instead of static.
+
+## 9. Features After Enhancement
+- Real hotel data stored in MongoDB
+- Working booking system
+- Separate frontend and backend
+- Easy-to-understand structure
+
+## 10. Conclusion
+This project converts a simple Next.js frontend into a full-stack hotel booking website by connecting it with MongoDB. The enhancement makes the website more practical and closer to real-world applications.
