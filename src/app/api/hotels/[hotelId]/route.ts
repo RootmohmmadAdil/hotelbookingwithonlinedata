@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
-import { getHotelById } from "@/lib/hotels";
+import { getHotelByIdFromStore } from "@/lib/hotelsStore";
 
 export async function GET(
   _request: Request,
-  { params }: { params: { hotelId: string } }
+  { params }: { params: Promise<{ hotelId: string }> }
 ) {
-  const hotel = getHotelById(params.hotelId);
+  const { hotelId } = await params;
+  const hotel = await getHotelByIdFromStore(hotelId);
 
   if (!hotel) {
     return NextResponse.json({ message: "Hotel not found" }, { status: 404 });

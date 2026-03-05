@@ -21,7 +21,7 @@ export default async function AdminPage() {
           </div>
           <Link
             href="/"
-            className="inline-flex items-center justify-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700"
+            className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition"
           >
             Back to hotels
           </Link>
@@ -39,7 +39,6 @@ export default async function AdminPage() {
                   <th className="px-4 py-3 font-semibold">Guests</th>
                   <th className="px-4 py-3 font-semibold">Phone</th>
                   <th className="px-4 py-3 font-semibold">Payment</th>
-                  <th className="px-4 py-3 font-semibold">Status</th>
                   <th className="px-4 py-3 font-semibold">Booked on</th>
                   <th className="px-4 py-3 font-semibold">Price</th>
                 </tr>
@@ -49,7 +48,7 @@ export default async function AdminPage() {
                   <tr>
                     <td
                       className="px-4 py-6 text-center text-slate-500"
-                      colSpan={10}
+                      colSpan={9}
                     >
                       No bookings yet. Make a reservation to see it here.
                     </td>
@@ -80,19 +79,6 @@ export default async function AdminPage() {
                       </td>
                       <td className="px-4 py-4">{booking.userPhone}</td>
                       <td className="px-4 py-4">{booking.paymentMethod}</td>
-                      <td className="px-4 py-4">
-                        <span
-                          className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
-                            booking.paymentStatus === "Completed"
-                              ? "bg-emerald-100 text-emerald-800"
-                              : booking.paymentStatus === "Failed"
-                                ? "bg-rose-100 text-rose-800"
-                                : "bg-amber-100 text-amber-800"
-                          }`}
-                        >
-                          {booking.paymentStatus ?? "Pending"}
-                        </span>
-                      </td>
                       <td className="px-4 py-4">{booking.bookingDate}</td>
                       <td className="px-4 py-4">₹{booking.roomPrice}</td>
                     </tr>

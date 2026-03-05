@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { hotels } from "@/lib/hotels";
+import { listHotelsFromStore } from "@/lib/hotelsStore";
 
 export async function GET() {
+  const hotels = await listHotelsFromStore();
   return NextResponse.json({ hotels });
 }

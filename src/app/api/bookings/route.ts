@@ -26,7 +26,6 @@ export async function POST(request: Request) {
     "userName",
     "userPhone",
     "userEmail",
-    "paymentMethod",
     "bookingDate",
   ];
 
@@ -62,40 +61,31 @@ export async function POST(request: Request) {
     );
   }
 
-  const booking = await createBooking({
-    hotelId: body.hotelId,
-    hotelName: body.hotelName,
-    roomId: body.roomId,
-    roomName: body.roomName,
-    roomPrice: Number(body.roomPrice),
-    checkIn: body.checkIn,
-    checkOut: body.checkOut,
-    guests: Number(body.guests),
-    userName: body.userName,
-    userPhone: body.userPhone,
-    userEmail: body.userEmail,
-    paymentMethod: body.paymentMethod,
-    bookingDate: body.bookingDate,
-  });
+  try {
+    const booking = await createBooking({
+      hotelId: body.hotelId,
+      hotelName: body.hotelName,
+      roomId: body.roomId,
+      roomName: body.roomName,
+      roomPrice: Number(body.roomPrice),
+      checkIn: body.checkIn,
+      checkOut: body.checkOut,
+      guests: Number(body.guests),
+      userName: body.userName,
+      userPhone: body.userPhone,
+      userEmail: body.userEmail,
+      paymentMethod: "Cash",
+      bookingDate: body.bookingDate,
+    });
 
-  return NextResponse.json({ booking }, { status: 201 });
-}+
-+export async function PATCH(request: Request) {
-+  const body = await request.json();
-+  const { paymentStatus, transactionId } = body;
-+
-+  if (!paymentStatus) {
-+    return NextResponse.json(
-+      { message: "Missing payment status" },
-+      { status: 400 }
-+    );
-+  }
-+
-+  return NextResponse.json(
-+    {
-+      success: true,
-+      message: "Payment status updated",
-+    },
-+    { status: 200 }
-+  );
-+}
+    return NextResponse.json({ booking }, { status: 201 });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Failed to create booking";
+
+    return NextResponse.json(
+      { message },
+      { status: 503 }
+    );
+  }
+}

@@ -1,12 +1,8 @@
 import Link from "next/link";
 import BookingForm from "@/components/BookingForm";
-import { getHotelById, hotels } from "@/lib/hotels";
+import { getHotelByIdFromStore } from "@/lib/hotelsStore";
 
 export const dynamic = "force-dynamic";
-
-export function generateStaticParams() {
-  return hotels.map((hotel) => ({ hotelId: hotel.id }));
-}
 
 export default async function HotelDetails({
   params,
@@ -14,7 +10,7 @@ export default async function HotelDetails({
   params: Promise<{ hotelId: string }>;
 }) {
   const { hotelId } = await params;
-  const hotel = getHotelById(decodeURIComponent(hotelId));
+  const hotel = await getHotelByIdFromStore(decodeURIComponent(hotelId));
 
   if (!hotel) {
     return (
@@ -26,7 +22,7 @@ export default async function HotelDetails({
           </p>
           <Link
             href="/"
-            className="mt-6 inline-flex items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white"
+            className="mt-6 inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition"
           >
             Back to hotels
           </Link>

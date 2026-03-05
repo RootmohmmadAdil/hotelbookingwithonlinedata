@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 const MONGODB_URI = process.env.MONGODB_URI;
 
 if (!MONGODB_URI) {
-  console.warn("MONGODB_URI is not set. Falling back to in-memory store.");
+  console.warn("MONGODB_URI is not set. Booking APIs require MongoDB.");
 }
 
 type MongooseCache = {

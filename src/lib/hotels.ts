@@ -19,8 +19,8 @@ export type Hotel = {
 
 export const hotels: Hotel[] = [
   {
-    id: "sunset-resort",
-    name: "Sunset Resort",
+    id: "adil-hotel",
+    name: "Adil",
     city: "Goa",
     pricePerNight: 4200,
     rating: 4.6,
@@ -53,8 +53,8 @@ export const hotels: Hotel[] = [
     ],
   },
   {
-    id: "cityscape-hotel",
-    name: "Cityscape Hotel",
+    id: "yash-hotel",
+    name: "Yash",
     city: "Bengaluru",
     pricePerNight: 3600,
     rating: 4.4,
@@ -87,8 +87,8 @@ export const hotels: Hotel[] = [
     ],
   },
   {
-    id: "heritage-palace",
-    name: "Heritage Palace",
+    id: "zaid-hotel",
+    name: "Zaid",
     city: "Jaipur",
     pricePerNight: 5400,
     rating: 4.8,

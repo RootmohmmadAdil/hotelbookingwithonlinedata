@@ -13,10 +13,8 @@ export type BookingPayload = {
   userName: string;
   userPhone: string;
   userEmail: string;
-  paymentMethod: "Card" | "UPI" | "Paytm" | "Cash" | "Bank Transfer";
+  paymentMethod: "Cash";
   bookingDate: string;
-  paymentStatus?: "Pending" | "Completed" | "Failed";
-  transactionId?: string;
 };
 
 export type BookingRecord = BookingPayload & {
@@ -27,8 +25,6 @@ export type BookingRecord = BookingPayload & {
 type BookingDocument = BookingPayload & {
   createdAt: Date;
   updatedAt: Date;
-  paymentStatus?: "Pending" | "Completed" | "Failed";
-  transactionId?: string;
 };
 
 const bookingSchema = new mongoose.Schema<BookingDocument>(
@@ -46,8 +42,6 @@ const bookingSchema = new mongoose.Schema<BookingDocument>(
     userEmail: String,
     paymentMethod: String,
     bookingDate: String,
-    paymentStatus: { type: String, default: "Pending" },
-    transactionId: String,
   },
   { timestamps: true }
 );
@@ -60,69 +54,60 @@ const getBookingModel = () => {
   return mongoose.model<BookingDocument>("Booking", bookingSchema);
 };
 
-const globalForBookings = globalThis as unknown as {
-  bookingsStore?: BookingRecord[];
-};
-
-const inMemoryStore = globalForBookings.bookingsStore ?? [];
-
-function normalizeBooking(booking: BookingPayload): BookingRecord {
-  return {
-    ...booking,
-    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    createdAt: new Date().toISOString(),
-  };
+function canUseMongoDb() {
+  const uri = process.env.MONGODB_URI;
+  return Boolean(uri && !uri.includes("<db_password>"));
 }
 
 export async function createBooking(payload: BookingPayload) {
-  if (process.env.MONGODB_URI) {
-    await connectToDatabase();
-    const Booking = getBookingModel();
-    const saved = await Booking.create(payload);
-    return {
-      id: saved.id,
-      ...payload,
-      createdAt:
-        saved.createdAt instanceof Date
-          ? saved.createdAt.toISOString()
-          : new Date().toISOString(),
-    } satisfies BookingRecord;
+  if (!canUseMongoDb()) {
+    throw new Error("Booking service is not configured.");
   }
 
-  const record = normalizeBooking(payload);
-  inMemoryStore.unshift(record);
-  globalForBookings.bookingsStore = inMemoryStore;
-  return record;
+  await connectToDatabase();
+  const Booking = getBookingModel();
+  const saved = await Booking.create(payload);
+  return {
+    id: saved.id,
+    ...payload,
+    createdAt:
+      saved.createdAt instanceof Date
+        ? saved.createdAt.toISOString()
+        : new Date().toISOString(),
+  } satisfies BookingRecord;
 }
 
 export async function listBookings() {
-  if (process.env.MONGODB_URI) {
-    await connectToDatabase();
-    const Booking = getBookingModel();
-    const rows = await Booking.find().sort({ createdAt: -1 }).lean();
-    return rows.map((row) => ({
-      id: row._id?.toString?.() ?? "",
-      hotelId: row.hotelId,
-      hotelName: row.hotelName,
-      roomId: row.roomId,
-      roomName: row.roomName,
-      roomPrice: row.roomPrice,
-      checkIn: row.checkIn,
-      checkOut: row.checkOut,
-      guests: row.guests,
-      userName: row.userName,
-      userPhone: row.userPhone,
-      userEmail: row.userEmail,
-      paymentMethod: row.paymentMethod,
-      bookingDate: row.bookingDate,
-      paymentStatus: row.paymentStatus ?? "Pending",
-      transactionId: row.transactionId,
-      createdAt:
-        row.createdAt instanceof Date
-          ? row.createdAt.toISOString()
-          : new Date().toISOString(),
-    })) as BookingRecord[];
+  if (!canUseMongoDb()) {
+    return [] as BookingRecord[];
   }
 
-  return inMemoryStore;
+  try {
+    await connectToDatabase();
+  } catch {
+    return [] as BookingRecord[];
+  }
+
+  const Booking = getBookingModel();
+  const rows = await Booking.find().sort({ createdAt: -1 }).lean();
+  return rows.map((row) => ({
+    id: row._id?.toString?.() ?? "",
+    hotelId: row.hotelId,
+    hotelName: row.hotelName,
+    roomId: row.roomId,
+    roomName: row.roomName,
+    roomPrice: row.roomPrice,
+    checkIn: row.checkIn,
+    checkOut: row.checkOut,
+    guests: row.guests,
+    userName: row.userName,
+    userPhone: row.userPhone,
+    userEmail: row.userEmail,
+    paymentMethod: row.paymentMethod,
+    bookingDate: row.bookingDate,
+    createdAt:
+      row.createdAt instanceof Date
+        ? row.createdAt.toISOString()
+        : new Date().toISOString(),
+  })) as BookingRecord[];
 }

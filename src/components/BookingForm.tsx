@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Script from "next/script";
 import type { Room } from "@/lib/hotels";
 
 type BookingFormProps = {
@@ -9,12 +8,6 @@ type BookingFormProps = {
   hotelName: string;
   rooms: Room[];
 };
-
-declare global {
-  interface Window {
-    Razorpay: any;
-  }
-}
 
 export default function BookingForm({
   hotelId,
@@ -28,9 +21,6 @@ export default function BookingForm({
   const [userName, setUserName] = useState("");
   const [userPhone, setUserPhone] = useState("");
   const [userEmail, setUserEmail] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<
-    "Card" | "UPI" | "Paytm" | "Cash" | "Bank Transfer"
-  >("Card");
   const [bookingDate, setBookingDate] = useState(
     new Date().toISOString().slice(0, 10)
   );
@@ -59,7 +49,6 @@ export default function BookingForm({
       !userName ||
       !userEmail ||
       !userPhone ||
-      !paymentMethod ||
       !bookingDate
     ) {
       return "Please fill in all required fields.";
@@ -108,9 +97,8 @@ export default function BookingForm({
           userName,
           userPhone,
           userEmail,
-          paymentMethod,
+          paymentMethod: "Cash",
           bookingDate,
-          paymentStatus: "Pending",
         }),
       });
 
@@ -119,120 +107,16 @@ export default function BookingForm({
         throw new Error(data?.message ?? "Booking failed.");
       }
 
-      const bookingData = await bookingResponse.json();
-      const bookingId = bookingData.booking.id;
-
-      // If payment method is not Card, UPI, or Paytm, skip Razorpay
-      if (paymentMethod === "Cash" || paymentMethod === "Bank Transfer") {
-        setStatus("success");
-        setMessage(
-          `Booking confirmed! Payment via ${paymentMethod} - Check the admin page for details.`
-        );
-        setCheckIn("");
-        setCheckOut("");
-        setGuests(1);
-        setUserName("");
-        setUserPhone("");
-        setUserEmail("");
-        return;
-      }
-
-      // Handle Paytm payment
-      if (paymentMethod === "Paytm") {
-        const paytmResponse = await fetch("/api/payments/paytm/initiate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            amount: selectedRoom.price,
-            bookingId,
-            userName,
-            userEmail,
-            userPhone,
-          }),
-        });
-
-        if (!paytmResponse.ok) {
-          throw new Error("Failed to initiate Paytm payment.");
-        }
-
-        const paytmData = await paytmResponse.json();
-        if (paytmData.redirectUrl) {
-          window.location.href = paytmData.redirectUrl;
-          return;
-        }
-        throw new Error("Invalid Paytm response.");
-      }
-
-      // Create Razorpay order
-      const orderResponse = await fetch("/api/payments/create-order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          amount: selectedRoom.price,
-          bookingId,
-        }),
-      });
-
-      if (!orderResponse.ok) {
-        throw new Error("Failed to create payment order.");
-      }
-
-      const orderData = await orderResponse.json();
-      const razorpayOrder = orderData.order;
-
-      // Open Razorpay payment dialog
-      const options = {
-        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
-        amount: razorpayOrder.amount,
-        currency: razorpayOrder.currency,
-        name: "Hotel Booking",
-        description: `${hotelName} - ${selectedRoom.name}`,
-        order_id: razorpayOrder.id,
-        handler: async (response: any) => {
-          try {
-            // Verify payment
-            const verifyResponse = await fetch("/api/payments/verify", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                razorpayOrderId: response.razorpay_order_id,
-                razorpayPaymentId: response.razorpay_payment_id,
-                razorpaySignature: response.razorpay_signature,
-              }),
-            });
-
-            if (verifyResponse.ok) {
-              setStatus("success");
-              setMessage(
-                "Payment successful! Booking confirmed. Check the admin page for details."
-              );
-              setCheckIn("");
-              setCheckOut("");
-              setGuests(1);
-              setUserName("");
-              setUserPhone("");
-              setUserEmail("");
-            } else {
-              setStatus("error");
-              setMessage("Payment verification failed.");
-            }
-          } catch (err) {
-            setStatus("error");
-            setMessage("Payment verification error.");
-          }
-        },
-        prefill: {
-          name: userName,
-          email: userEmail,
-          contact: userPhone,
-        },
-        theme: {
-          color: "#0f172a",
-        },
-      };
-
-      const rzp = new window.Razorpay(options);
-      rzp.open();
+      setStatus("success");
+      setMessage(
+        "Booking confirmed! Payment will be collected as cash on arrival."
+      );
+      setCheckIn("");
+      setCheckOut("");
+      setGuests(1);
+      setUserName("");
+      setUserPhone("");
+      setUserEmail("");
     } catch (error) {
       const messageText =
         error instanceof Error ? error.message : "Booking failed.";
@@ -243,7 +127,6 @@ export default function BookingForm({
 
   return (
     <>
-      <Script src="https://checkout.razorpay.com/v1/checkout.js" />
       <form
       onSubmit={handleSubmit}
       onChange={resetStatus}
@@ -346,26 +229,12 @@ export default function BookingForm({
 
         <label className="flex flex-col gap-2 text-sm">
           Payment method
-          <select
-            value={paymentMethod}
-            onChange={(event) =>
-              setPaymentMethod(
-                event.target.value as
-                  | "Card"
-                  | "UPI"
-                  | "Paytm"
-                  | "Cash"
-                  | "Bank Transfer"
-              )
-            }
-            className="rounded-lg border border-slate-300 px-3 py-2"
-          >
-            <option value="Card">Card (via Razorpay)</option>
-            <option value="UPI">UPI (via Razorpay)</option>
-            <option value="Paytm">Paytm</option>
-            <option value="Bank Transfer">Bank Transfer</option>
-            <option value="Cash">Cash on Arrival</option>
-          </select>
+          <input
+            type="text"
+            value="Cash on Arrival"
+            readOnly
+            className="rounded-lg border border-slate-300 bg-slate-100 px-3 py-2 text-slate-600"
+          />
         </label>
       </div>
 
@@ -379,9 +248,9 @@ export default function BookingForm({
       <button
         type="submit"
         disabled={status === "loading"}
-        className="mt-6 inline-flex items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-60"
+        className="mt-6 inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
       >
-        {status === "loading" ? "Processing..." : "Continue to Payment"}
+        {status === "loading" ? "Confirming..." : "Confirm Booking"}
       </button>
 
       {message ? (
